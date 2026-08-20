@@ -1,0 +1,11 @@
+spring:
+  main:
+    web-application-type: reactive
+
+server:
+  port: 0
+
+ping:
+  pong-url: http://localhost:8081/api/pong
+  rate-limit-file: ${java.io.tmpdir}/ping-pong-rate-limit.state
+  interval: PT1S

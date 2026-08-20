@@ -1,0 +1,23 @@
+# Maven 构建产物
+**/target/
+*.class
+
+# 演示运行时状态和日志
+logs/
+runtime/
+**/logs/
+*.log
+*.pid
+
+# 本机 IDE 配置
+.idea/
+.vscode/
+*.iml
+
+# 本机环境与敏感配置覆盖文件
+.env
+.env.*
+!.env.example
+application-local.yml
+application-local.yaml
+application-local.properties
