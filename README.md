@@ -1,4 +1,4 @@
-# Ping-Pong Spring WebFlux 面试挑战项目
+# Ping-Pong Spring WebFlux
 
 ## 项目内容
 
@@ -9,7 +9,7 @@
 | `pong-service` | `pong-service-1.0.0.jar` | 提供 `POST /api/pong`。在同一个 UTC 秒窗口内只接受 1 个请求；后续请求返回 HTTP `429`。 |
 | `ping-service` | `ping-service-1.0.0.jar` | 每秒尝试调用一次 Pong。所有本机 Ping JVM 通过共享状态文件和 `FileLock` 协作，全局最多向 Pong 发出 2 个请求/秒。 |
 
-项目刻意不引入 Redis、数据库或消息队列。题目限定所有进程运行在一台机器上，因此 `FileChannel.lock()` 足以完成跨 JVM 协调。若扩展为多台机器部署，应使用 Redis、API Gateway 或其他分布式限流组件替代文件锁。
+项目刻意不引入 Redis、数据库或消息队列。由于所有进程运行在一台机器上，`FileChannel.lock()` 足以完成跨 JVM 协调。若扩展为多台机器部署，应使用 Redis、API Gateway 或其他分布式限流组件替代文件锁。
 
 ## 环境要求
 
@@ -104,14 +104,6 @@ Get-Content .\logs\ping-*.log
 | `PingApplicationSpec` | Ping 启动随机端口的响应式服务端，确保独立 JVM 持续运行且实例间无端口冲突。 |
 
 所有固定窗口测试使用可变 `Clock`，不使用 `sleep`。Ping 客户端测试注入 `WebClient` 的交换函数，因此可以稳定测试 HTTP 状态映射，无需依赖真实网络。
-
-## 面试讲解建议
-
-1. 先讲职责边界：Pong 管理“服务本身每秒只处理一次”；Ping 管理“所有 Ping JVM 每秒最多对外发送两次”。
-2. 说明为什么不能用 Ping 进程内计数器：每个 JVM 都有自己的内存，无法相互约束。`FileLock` 提供同一台机器上跨 JVM 的临界区。
-3. 说明为什么“状态更新”必须在锁内，而“HTTP 调用”必须在锁外：许可发放需要原子性，网络耗时不能占用锁。
-4. 说明固定 UTC 秒窗口的取舍：它严格对应题目“given second”的表述；生产环境若需要平滑突发，应换成 Redis/API Gateway 的令牌桶或滑动窗口。
-5. 现场运行 `scripts/demo.ps1`，打开三个 `logs/ping-*.log`，展示 `RESPONDED`、`PONG_THROTTLED`、`RATE_LIMITED` 三类结果。
 
 ## 边界与限制
 

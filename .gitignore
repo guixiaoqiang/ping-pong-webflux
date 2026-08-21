@@ -21,3 +21,9 @@ runtime/
 application-local.yml
 application-local.yaml
 application-local.properties
+
+# 本地过程计划、调研记录和内部设计文档
+/docs/
+/findings.md
+/progress.md
+/task_plan.md
